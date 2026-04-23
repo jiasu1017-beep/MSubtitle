@@ -38,7 +38,7 @@ export function UploadForm({
           <h2>上传文件并开始本机任务</h2>
         </div>
         <p className="panel-note">
-          整个流程在你的电脑上执行。这里保留必要参数，但不再暴露 API Key 和供应商配置。
+          上传文件。
         </p>
       </div>
 

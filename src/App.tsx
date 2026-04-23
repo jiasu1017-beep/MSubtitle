@@ -234,7 +234,7 @@ export default function App() {
       <header className="hero">
         <div className="hero-copy">
           <p className="eyebrow">MSubtitle Studio</p>
-          <h1>本机实时字幕流水线，识别和翻译进度一目了然</h1>
+          <h1>视频字幕自动翻译工具</h1>
           <p className="hero-text">
             现在页面会实时展示本机识别与翻译状态，保留暖色调的同时，把体验打磨成更像正式发布版的字幕工作台。
           </p>

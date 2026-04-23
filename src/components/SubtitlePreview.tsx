@@ -41,7 +41,9 @@ export function SubtitlePreview({ segments }: SubtitlePreviewProps) {
                   <td>{formatTimestamp(segment.end)}</td>
                   <td className="source-cell">{segment.sourceText}</td>
                   <td className="translated-cell">
-                    {segment.translatedText || '翻译失败，导出时会回退为原文。'}
+                    {segment.translatedText
+                      ? segment.translatedText
+                      : '待翻译'}
                   </td>
                 </tr>
               ))}
