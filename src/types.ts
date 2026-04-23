@@ -14,6 +14,7 @@ export type SubtitleResult = {
   detectedLanguage: string;
   outputFileName: string;
   srt: string;
+  sourceSrt: string;
   segments: SubtitleSegment[];
 };
 

@@ -156,17 +156,20 @@ export default function App() {
       setDetectedLanguage(event.detectedLanguage);
     }
 
-    if (event.latestText !== undefined) {
+    if (event.segmentStart !== undefined) {
+      const segStart = event.segmentStart;
+      const segEnd = event.segmentEnd ?? 0;
+      const sourceText = event.latestSourceText ?? event.latestText ?? '';
+      const translatedText = event.latestTranslatedText ?? '';
+
       setLiveSegments((prev) => {
-        const segmentStart = event.segmentStart;
-        const segmentEnd = event.segmentEnd;
-        const existing = segmentStart !== undefined ? prev.findIndex((s) => s.start === segmentStart) : -1;
+        const existing = prev.findIndex((s) => s.start === segStart);
         if (existing >= 0) {
           const updated = [...prev];
           updated[existing] = {
             ...updated[existing],
-            sourceText: event.latestText ?? '',
-            translatedText: event.latestTranslatedText ?? '',
+            sourceText: sourceText || updated[existing].sourceText,
+            translatedText: translatedText || updated[existing].translatedText,
           };
           return updated;
         }
@@ -174,10 +177,10 @@ export default function App() {
           ...prev,
           {
             id: crypto.randomUUID(),
-            start: segmentStart ?? 0,
-            end: segmentEnd ?? 0,
-            sourceText: event.latestText ?? '',
-            translatedText: event.latestTranslatedText ?? '',
+            start: segStart,
+            end: segEnd,
+            sourceText,
+            translatedText,
           },
         ];
       });
@@ -214,6 +217,15 @@ export default function App() {
     }
 
     downloadTextFile(result.srt, result.outputFileName);
+  }
+
+  function handleDownloadSource() {
+    if (!result) {
+      return;
+    }
+
+    const sourceFileName = result.outputFileName.replace(/_\w+\.srt$/, '_source.srt');
+    downloadTextFile(result.sourceSrt, sourceFileName);
   }
 
   const progressValue =
@@ -315,7 +327,8 @@ export default function App() {
           disabled={!result}
           subtitleCount={result?.segments.length ?? liveSegments.length}
           outputFileName={result?.outputFileName ?? ''}
-          onDownload={handleDownload}
+          onDownloadSource={handleDownloadSource}
+          onDownloadTranslated={handleDownload}
         />
       </main>
     </div>

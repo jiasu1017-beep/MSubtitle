@@ -2,14 +2,16 @@ type ExportPanelProps = {
   disabled: boolean;
   subtitleCount: number;
   outputFileName: string;
-  onDownload: () => void;
+  onDownloadSource: () => void;
+  onDownloadTranslated: () => void;
 };
 
 export function ExportPanel({
   disabled,
   subtitleCount,
   outputFileName,
-  onDownload,
+  onDownloadSource,
+  onDownloadTranslated,
 }: ExportPanelProps) {
   return (
     <section className="panel export-panel">
@@ -17,7 +19,7 @@ export function ExportPanel({
         <p className="eyebrow">Export</p>
         <h2>准备发布的字幕文件</h2>
         <p className="panel-note">
-          完成后可直接导出 <code>SRT</code>，文件名会自动带上中文后缀。
+          完成后可直接导出 <code>SRT</code>，文件名会自动带上语言后缀。
         </p>
       </div>
 
@@ -33,9 +35,24 @@ export function ExportPanel({
           </div>
         </div>
 
-        <button className="primary-button" type="button" disabled={disabled} onClick={onDownload}>
-          下载 SRT
-        </button>
+        <div className="export-actions">
+          <button
+            className="secondary-button"
+            type="button"
+            disabled={disabled}
+            onClick={onDownloadSource}
+          >
+            下载原字幕
+          </button>
+          <button
+            className="primary-button"
+            type="button"
+            disabled={disabled}
+            onClick={onDownloadTranslated}
+          >
+            下载翻译字幕
+          </button>
+        </div>
       </div>
     </section>
   );

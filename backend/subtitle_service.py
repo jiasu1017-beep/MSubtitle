@@ -25,6 +25,7 @@ class SubtitleResult:
     detected_language: str
     segments: list[SubtitleSegment]
     srt: str
+    source_srt: str
     output_file_name: str
 
 
@@ -82,6 +83,8 @@ def transcribe_video(
                     "message": f"已识别 {len(results)} 条字幕分段。",
                     "transcribedCount": len(results),
                     "latestText": text[:80],
+                    "segmentStart": seg.start,
+                    "segmentEnd": max(seg.end, seg.start + 0.1),
                 }
             )
 
@@ -154,8 +157,10 @@ def translate_segments(
                     "message": message,
                     "translatedCount": index,
                     "totalCount": total,
+                    "latestText": translated_text[:80],
                     "latestSourceText": source_text[:80],
-                    "latestTranslatedText": translated_text[:80],
+                    "segmentStart": float(seg["start"]),
+                    "segmentEnd": float(seg["end"]),
                     "usedFallback": used_fallback,
                 }
             )
@@ -174,6 +179,20 @@ def build_srt(segments: list[SubtitleSegment]) -> str:
         srt_lines.append(str(index))
         srt_lines.append(f"{start} --> {end}")
         srt_lines.append(seg.translated_text or seg.source_text)
+        srt_lines.append("")
+
+    return "\n".join(srt_lines)
+
+
+def build_source_srt(segments: list[SubtitleSegment]) -> str:
+    srt_lines: list[str] = []
+
+    for index, seg in enumerate(segments, 1):
+        start = format_srt_time(seg.start)
+        end = format_srt_time(seg.end)
+        srt_lines.append(str(index))
+        srt_lines.append(f"{start} --> {end}")
+        srt_lines.append(seg.source_text)
         srt_lines.append("")
 
     return "\n".join(srt_lines)
@@ -217,10 +236,12 @@ def generate_subtitles(
 
     output_file_name = f"{path.stem}_{target_language}.srt"
     srt = build_srt(segments)
+    source_srt = build_source_srt(segments)
     result = SubtitleResult(
         detected_language=detected_language,
         segments=segments,
         srt=srt,
+        source_srt=source_srt,
         output_file_name=output_file_name,
     )
 
@@ -245,6 +266,7 @@ def serialize_result(result: SubtitleResult) -> dict[str, object]:
         "detectedLanguage": result.detected_language,
         "outputFileName": result.output_file_name,
         "srt": result.srt,
+        "sourceSrt": result.source_srt,
         "segments": [
             {
                 "id": segment.id,

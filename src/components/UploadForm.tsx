@@ -38,7 +38,7 @@ export function UploadForm({
           <h2>上传文件并开始本机任务</h2>
         </div>
         <p className="panel-note">
-          上传文件。
+          点击上传视频文件。
         </p>
       </div>
 
