@@ -50,6 +50,12 @@ code {
   padding: 36px 0 64px;
 }
 
+.single-column-flow {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
 .hero,
 .dashboard-grid {
   display: grid;
@@ -593,9 +599,21 @@ code {
 
 .export-panel {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr auto;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: start;
+}
+
+.export-header {
+  display: grid;
+  gap: 8px;
+}
+
+.export-body {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .export-meta {

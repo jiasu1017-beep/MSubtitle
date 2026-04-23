@@ -45,6 +45,8 @@ export type TaskEvent = {
   latestText?: string;
   latestSourceText?: string;
   latestTranslatedText?: string;
+  segmentStart?: number;
+  segmentEnd?: number;
   usedFallback?: boolean;
   result?: SubtitleResult;
 };

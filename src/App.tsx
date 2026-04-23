@@ -15,6 +15,7 @@ import type {
   AppConfig,
   ServiceStatus,
   SubtitleResult,
+  SubtitleSegment,
   TaskEvent,
   TaskStage,
 } from './types';
@@ -36,6 +37,7 @@ export default function App() {
   const [detectedLanguage, setDetectedLanguage] = useState('');
   const [activityItems, setActivityItems] = useState<ActivityItem[]>([]);
   const [result, setResult] = useState<SubtitleResult | null>(null);
+  const [liveSegments, setLiveSegments] = useState<SubtitleSegment[]>([]);
 
   const streamCleanupRef = useRef<(() => void) | null>(null);
   const transcribedCountRef = useRef(0);
@@ -71,6 +73,7 @@ export default function App() {
     setTranslatedCount(0);
     setTranscribedCount(0);
     setTotalCount(0);
+    setLiveSegments([]);
     transcribedCountRef.current = 0;
     totalCountRef.current = 0;
     setDetectedLanguage('');
@@ -101,13 +104,13 @@ export default function App() {
       let closedByApp = false;
 
       streamCleanupRef.current = subscribeTaskEvents(created.taskId, {
-        onEvent: (event) => {
+        onEvent: (event: TaskEvent) => {
           void handleTaskEvent(event, created.taskId, () => {
             closedByApp = true;
             streamCleanupRef.current?.();
           });
         },
-        onError: (streamError) => {
+        onError: (streamError: Error) => {
           if (closedByApp) {
             return;
           }
@@ -153,6 +156,33 @@ export default function App() {
       setDetectedLanguage(event.detectedLanguage);
     }
 
+    if (event.latestText !== undefined) {
+      setLiveSegments((prev) => {
+        const segmentStart = event.segmentStart;
+        const segmentEnd = event.segmentEnd;
+        const existing = segmentStart !== undefined ? prev.findIndex((s) => s.start === segmentStart) : -1;
+        if (existing >= 0) {
+          const updated = [...prev];
+          updated[existing] = {
+            ...updated[existing],
+            sourceText: event.latestText ?? '',
+            translatedText: event.latestTranslatedText ?? '',
+          };
+          return updated;
+        }
+        return [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            start: segmentStart ?? 0,
+            end: segmentEnd ?? 0,
+            sourceText: event.latestText ?? '',
+            translatedText: event.latestTranslatedText ?? '',
+          },
+        ];
+      });
+    }
+
     if (event.usedFallback) {
       setWarning('部分分段翻译失败，系统已自动回退原文，不影响导出。');
     }
@@ -196,6 +226,8 @@ export default function App() {
           : stage === 'queued'
             ? 5
             : 0;
+
+  const previewSegments = result?.segments ?? (stage !== 'idle' && stage !== 'error' ? liveSegments : []);
 
   return (
     <div className="app-shell">
@@ -257,39 +289,34 @@ export default function App() {
         </div>
       </header>
 
-      <main className="dashboard-grid">
-        <section className="stack-column">
-          <UploadForm
-            config={config}
-            file={file}
-            disabled={isBusy}
-            serviceStatus={serviceStatus}
-            onConfigChange={setConfig}
-            onFileChange={setFile}
-            onSubmit={handleSubmit}
-          />
-          <ProcessStatus
-            stage={stage}
-            serviceStatus={serviceStatus}
-            error={error}
-            warning={warning}
-            latestMessage={latestMessage}
-            translatedCount={translatedCount}
-            transcribedCount={transcribedCount}
-            totalCount={totalCount}
-            activityItems={activityItems}
-          />
-        </section>
-
-        <section className="stack-column">
-          <SubtitlePreview segments={result?.segments ?? []} />
-          <ExportPanel
-            disabled={!result}
-            subtitleCount={result?.segments.length ?? 0}
-            outputFileName={result?.outputFileName ?? ''}
-            onDownload={handleDownload}
-          />
-        </section>
+      <main className="single-column-flow">
+        <UploadForm
+          config={config}
+          file={file}
+          disabled={isBusy}
+          serviceStatus={serviceStatus}
+          onConfigChange={setConfig}
+          onFileChange={setFile}
+          onSubmit={handleSubmit}
+        />
+        <ProcessStatus
+          stage={stage}
+          serviceStatus={serviceStatus}
+          error={error}
+          warning={warning}
+          latestMessage={latestMessage}
+          translatedCount={translatedCount}
+          transcribedCount={transcribedCount}
+          totalCount={totalCount}
+          activityItems={activityItems}
+        />
+        <SubtitlePreview segments={previewSegments} />
+        <ExportPanel
+          disabled={!result}
+          subtitleCount={result?.segments.length ?? liveSegments.length}
+          outputFileName={result?.outputFileName ?? ''}
+          onDownload={handleDownload}
+        />
       </main>
     </div>
   );
