@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/constants.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/exportpanel.tsx","./src/components/processstatus.tsx","./src/components/subtitlepreview.tsx","./src/components/uploadform.tsx","./src/services/localsubtitleapi.ts","./src/utils/download.ts","./src/utils/srt.ts","./src/utils/time.ts"],"version":"6.0.3"}
